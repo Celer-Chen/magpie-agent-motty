@@ -1,0 +1,34 @@
+{
+  "name": "magpie-agent-motty",
+  "version": "0.1.0",
+  "description": "Magpie agent plugin connecting the t8y2 Motty SSH client to Magpie's local model gateway.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "motty.agent.mjs",
+    "index.mjs",
+    "lib/",
+    "tools/",
+    "install.sh",
+    "install.ps1",
+    "README.md",
+    "LICENSE",
+    "test/"
+  ],
+  "keywords": ["magpie", "magpie-agent", "motty", "ssh-client", "llm-gateway"],
+  "license": "MIT",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "test": "node --test",
+    "doctor": "node tools/doctor.mjs"
+  },
+  "magpie": {
+    "agent": "./motty.agent.mjs",
+    "name": "Motty",
+    "summary": {
+      "en": "Connect the t8y2 Motty SSH client's AI assistant to Magpie's local model gateway.",
+      "zh": "将 t8y2/Motty SSH 客户端的 AI 助手连接到 Magpie 本机模型网关。"
+    },
+    "icon": "https://raw.githubusercontent.com/t8y2/motty/main/assets/icon.png"
+  }
+}
