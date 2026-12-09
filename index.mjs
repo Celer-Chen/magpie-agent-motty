@@ -2,6 +2,7 @@ import { runSyncOnce } from './lib/sync.mjs';
 
 const STARTED = Symbol.for('magpie.agent.motty.started.v1');
 const POLL_MS = 2000;
+const SAY_DEDUPE_MS = 5 * 60 * 1000;
 
 function start(input) {
   if (globalThis[STARTED]) return;
@@ -14,10 +15,16 @@ function start(input) {
       // Plugin-host logging must not stop background synchronization.
     }
   };
-  let lastMessage = '';
+  // Dedupe only for a limited window so a recurring condition (e.g. Motty
+  // reopened later) is reported again instead of being swallowed forever.
+  let lastKey = '';
+  let lastKeyAt = 0;
   const say = (level, message) => {
-    if (message === lastMessage) return;
-    lastMessage = message;
+    const key = `${level}\0${message}`;
+    const now = Date.now();
+    if (key === lastKey && now - lastKeyAt < SAY_DEDUPE_MS) return;
+    lastKey = key;
+    lastKeyAt = now;
     log(level, message);
   };
 
@@ -31,6 +38,7 @@ function start(input) {
           if (result.stage !== 'detect' || result.home?.reason) say('warn', `motty: ${result.reason ?? result.home.reason}`);
           return;
         }
+        if (result.reason) say('warn', `motty: ${result.reason}`);
         if (result.stage === 'sync' && result.changed) {
           say('info', `motty: connected ${result.modelCount} model(s); restart Motty to load them`);
         } else if (result.stage === 'restore' && result.changed) {

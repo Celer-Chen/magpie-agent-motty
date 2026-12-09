@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { paths, defaultMottyDataDir, resolveMottyDataDir, syncHomeLink } from '../lib/paths.mjs';
+import { homeDir, paths, defaultMottyDataDir, resolveMottyDataDir, syncHomeLink } from '../lib/paths.mjs';
 
 function temporary(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'motty-paths-'));
@@ -16,6 +16,17 @@ test('platform defaults follow Motty user config directories', () => {
   assert.equal(defaultMottyDataDir({ HOME: '/home/u', XDG_DATA_HOME: '/data' }, 'linux'), path.join('/home/u', '.config', 'motty'));
   assert.equal(defaultMottyDataDir({ HOME: '/home/u' }, 'darwin'), path.join('/home/u', 'Library', 'Application Support', 'motty'));
   assert.equal(defaultMottyDataDir({ APPDATA: 'C:\\Users\\u\\AppData\\Roaming' }, 'win32'), path.join('C:\\Users\\u\\AppData\\Roaming', 'motty'));
+});
+
+test('Windows home ignores POSIX-style HOME values from Git-Bash environments', (t) => {
+  const root = temporary(t);
+  assert.equal(homeDir({ USERPROFILE: root, HOME: '/c/Users/u' }, 'win32'), root);
+  assert.equal(homeDir({ HOME: 'C:/Users/u' }, 'win32'), 'C:/Users/u');
+  assert.equal(homeDir({ USERPROFILE: '\\\\server\\share' }, 'win32'), '\\\\server\\share');
+  assert.equal(homeDir({ HOME: '/c/Users/u' }, 'win32'), os.homedir());
+  assert.equal(homeDir({ HOME: '/home/u', USERPROFILE: 'C:\\Users\\u' }, 'linux'), '/home/u');
+  const resolved = paths({ USERPROFILE: root, HOME: '/c/Users/u', APPDATA: path.join(root, 'AppData') }, 'win32');
+  assert.equal(resolved.root, path.join(root, '.config', 'magpie'));
 });
 
 test('explicit missing data directory is authoritative and never falls back', (t) => {

@@ -84,6 +84,8 @@ magpie plugin rm magpie-agent-motty
 
 **不要在恢复完成前停用或移除插件宿主**：恢复操作由宿主执行。断开时只移除插件拥有的 Magpie provider/model 记录；若默认项仍指向插件 provider，则恢复先前默认项。若你已自行更改默认模型，则保留你的选择。Motty 的 SSH 主机、vault 密钥和会话不属于插件管理范围。
 
+> **升级警示**：若 Motty 升级后其 AI 数据库 schema 不再是插件支持的版本（当前仅支持 `user_version` 10），断开/恢复会被安全拒绝，`magpie-agent` provider 及其默认项会暂时保留在 Motty 中，插件私有状态也会保留，直到升级本插件到支持新 schema 的版本后才能清理。计划升级 Motty 时，请先断开本插件。
+
 ## 安全与数据位置
 
 - 请求只连接本机 Magpie 网关的专用 keyless 地址 `http://127.0.0.1:<port>/agent/motty/v1`（也接受 loopback 的 localhost/IPv6 和 HTTPS 配置）。插件不读取、不写入、不复制 `gateway.key`，也不把网关密钥写入 Motty 的旧 `api_key` 字段；Motty 会将旧字段迁移到 vault。
@@ -119,7 +121,7 @@ For offline or local development installs, clone the repo and give Magpie the di
 
 First launch Motty once to initialize its AI `ai.db`, then fully quit it. Install and enable the plugin host, select a model for **Motty** in Magpie, wait for the host's success/stale status, run `node tools/doctor.mjs`, and reopen Motty. Repeat the quit/select/wait/reopen sequence for model changes. New unpinned conversations follow Motty's default model. This first release supports only schema `user_version` 10 (upstream Motty 0.4.69); older, newer, and unknown schemas are refused rather than guessed.
 
-Disconnect with `magpie motty disconnect` (or `magpie motty default` where that operation is named `default`). Wait for restoration to finish before removing the plugin with `magpie plugin rm magpie-agent-motty`; keep the host active until then. The plugin only changes its own provider/model/default state and never edits Motty SSH credentials, vault contents, hosts, or conversations.
+Disconnect with `magpie motty disconnect` (or `magpie motty default` where that operation is named `default`). Wait for restoration to finish before removing the plugin with `magpie plugin rm magpie-agent-motty`; keep the host active until then. The plugin only changes its own provider/model/default state and never edits Motty SSH credentials, vault contents, hosts, or conversations. **Upgrade note:** if Motty upgrades its AI database beyond the schema this plugin supports (currently only `user_version` 10), disconnects and restores are refused by design; the `magpie-agent` provider, any default pointing at it, and the plugin's private state remain until a plugin release supports the new schema. Disconnect before upgrading Motty.
 
 The connection uses the keyless loopback endpoint `http://127.0.0.1:<port>/agent/motty/v1` (localhost and IPv6 loopback are also supported). It never persists the gateway key to Motty's legacy `api_key` field. Configure `MOTTY_DATA_DIR` and, if needed, `MOTTY_EXECUTABLE` in the **Magpie process environment** for portable/custom installs; setting them only in an unrelated terminal will not affect a running Magpie process. Since the provider points to a local gateway, every other computer needs its own local Magpie and plugin installation.
 
