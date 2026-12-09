@@ -37,6 +37,8 @@ github:Celer-Chen/magpie-agent-motty
 magpie plugin add github:Celer-Chen/magpie-agent-motty
 ```
 
+注意：Magpie「发现」页的搜索只索引 npm 包，本插件未发布到 npm，因此搜索不到；请在安装输入框中直接粘贴完整的 `github:` 坐标（如上）。
+
 本地目录安装（离线或开发调试）：先将仓库克隆或下载到本机，再向 Magpie 提供该目录的**绝对路径**：
 
 ```sh
@@ -111,7 +113,7 @@ This plugin connects Magpie's local model gateway to the AI assistant in **[t8y2
 
 **Completely quit Motty, including its tray/background process, before any database write.** The plugin never kills Motty. It waits and retries while Motty is running; reopen Motty only after a successful sync.
 
-Online install (recommended), repository [Celer-Chen/magpie-agent-motty](https://github.com/Celer-Chen/magpie-agent-motty): `magpie plugin add github:Celer-Chen/magpie-agent-motty`, or use the one-line installers — macOS/Linux `curl -fsSL https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.sh | sh`, Windows `powershell -c "irm https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.ps1 | iex"`. You can also add `github:Celer-Chen/magpie-agent-motty` from Magpie's Plugins/Agents page. Piped installers with no argument install from GitHub.
+Online install (recommended), repository [Celer-Chen/magpie-agent-motty](https://github.com/Celer-Chen/magpie-agent-motty): `magpie plugin add github:Celer-Chen/magpie-agent-motty`, or use the one-line installers — macOS/Linux `curl -fsSL https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.sh | sh`, Windows `powershell -c "irm https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.ps1 | iex"`. You can also paste `github:Celer-Chen/magpie-agent-motty` into Magpie's plugin install box. Note: Magpie's Discover search only indexes npm packages, and this plugin is not published to npm — paste the full `github:` reference instead of searching. Piped installers with no argument install from GitHub.
 
 For offline or local development installs, clone the repo and give Magpie the directory's absolute path: `magpie plugin add "/absolute/path/to/magpie-agent-motty"` (Windows: `magpie plugin add "D:\path\to\magpie-agent-motty"`). `install.sh` and `install.ps1` default to their own checkout directory when run from disk, and accept an explicit local source or `github:` reference.
 
