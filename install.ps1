@@ -20,7 +20,7 @@ if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
   }
 }
 
-$magpie = Get-Command magpie -CommandType Application -ErrorAction SilentlyContinue
+$magpie = Get-Command magpie -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $magpie -and $IsMacOS -and (Test-Path -LiteralPath '/Applications/magpie.app/Contents/MacOS/magpie' -PathType Leaf)) {
   $magpiePath = '/Applications/magpie.app/Contents/MacOS/magpie'
 } elseif ($magpie) {

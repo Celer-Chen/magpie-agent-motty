@@ -22,7 +22,7 @@
     "url": "git+https://github.com/Celer-Chen/magpie-agent-motty.git"
   },
   "homepage": "https://github.com/Celer-Chen/magpie-agent-motty",
-  "engines": { "node": ">=22.5.0" },
+  "engines": { "node": ">=22.13.0" },
   "scripts": {
     "test": "node --test",
     "doctor": "node tools/doctor.mjs"

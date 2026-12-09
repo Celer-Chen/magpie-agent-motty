@@ -8,7 +8,7 @@
 
 - 已安装 Magpie，并已在 Magpie 中配置至少一个可用模型。
 - 已安装并至少启动过一次 t8y2/Motty，且已初始化 AI 助手数据库 `ai.db`。插件不会替你初始化 Motty。
-- 已安装 Node.js 22.5 或更新版本，用于运行 doctor 和测试。
+- 已安装 Node.js 22.13 或更新版本，用于运行 doctor 和测试（插件本身运行在 Magpie 的 Bun 宿主中，不依赖 Node）。
 - 当前插件仅支持上游 Motty 0.4.69 的 AI 数据库 schema `user_version` 10。较旧、较新或未知的 schema，以及数据库冲突，都会被拒绝；不要手工改数据库绕过检查。
 
 ## 安装
@@ -99,7 +99,7 @@ node tools/doctor.mjs  # 检查当前机器和插件状态
 npm test               # 运行单元测试（选择 payload、路径探测、数据库同步/恢复）
 ```
 
-主要文件：`motty.agent.mjs` 是无 Node API 依赖的 Magpie agent 描述符和模型映射；`index.mjs` 是插件宿主入口；`lib/` 实现同步、数据库与进程检测；`tools/doctor.mjs` 提供诊断。插件使用 Node.js 22.5+ 执行开发工具；Magpie 中的描述符由 moejs 加载。
+主要文件：`motty.agent.mjs` 是无 Node API 依赖的 Magpie agent 描述符和模型映射；`index.mjs` 是插件宿主入口；`lib/` 实现同步、数据库与进程检测；`tools/doctor.mjs` 提供诊断。插件本身运行在 Magpie 的 Bun 宿主中；测试和 doctor 等开发工具需要 Node.js 22.13+（`node:sqlite` 无需额外开关）。Magpie 中的描述符由 moejs 加载。
 
 ## License
 
@@ -123,4 +123,4 @@ Disconnect with `magpie motty disconnect` (or `magpie motty default` where that 
 
 The connection uses the keyless loopback endpoint `http://127.0.0.1:<port>/agent/motty/v1` (localhost and IPv6 loopback are also supported). It never persists the gateway key to Motty's legacy `api_key` field. Configure `MOTTY_DATA_DIR` and, if needed, `MOTTY_EXECUTABLE` in the **Magpie process environment** for portable/custom installs; setting them only in an unrelated terminal will not affect a running Magpie process. Since the provider points to a local gateway, every other computer needs its own local Magpie and plugin installation.
 
-Run `npm test` for the unit tests (selection payload, path detection, database sync/restore). `node tools/doctor.mjs` diagnoses the current host without bypassing safety checks. Development tooling requires Node.js 22.5 or later.
+Run `npm test` for the unit tests (selection payload, path detection, database sync/restore). `node tools/doctor.mjs` diagnoses the current host without bypassing safety checks. Development tooling requires Node.js 22.13 or later; the installed plugin itself runs on Magpie's Bun host.
