@@ -17,6 +17,11 @@
   ],
   "keywords": ["magpie", "magpie-agent", "motty", "ssh-client", "llm-gateway"],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Celer-Chen/magpie-agent-motty.git"
+  },
+  "homepage": "https://github.com/Celer-Chen/magpie-agent-motty",
   "engines": { "node": ">=22.5.0" },
   "scripts": {
     "test": "node --test",

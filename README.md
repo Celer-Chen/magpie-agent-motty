@@ -11,11 +11,36 @@
 - 已安装 Node.js 22.5 或更新版本，用于运行 doctor 和测试。
 - 当前插件仅支持上游 Motty 0.4.69 的 AI 数据库 schema `user_version` 10。较旧、较新或未知的 schema，以及数据库冲突，都会被拒绝；不要手工改数据库绕过检查。
 
-## 安装（本地目录）
+## 安装
 
-本项目尚未发布到插件仓库。先将插件目录放在本机；向 Magpie 提供该目录的**绝对路径**，不要使用虚构的 GitHub 插件地址：
+在线安装（推荐）：仓库地址 [Celer-Chen/magpie-agent-motty](https://github.com/Celer-Chen/magpie-agent-motty)。
+
+macOS / Linux 一行安装：
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.sh | sh
+```
+
+Windows PowerShell 一行安装：
+
+```powershell
+powershell -c "irm https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.ps1 | iex"
+```
+
+也可以在 Magpie 的 Plugins/Agents 页面添加以下地址，或直接使用命令：
+
+```text
+github:Celer-Chen/magpie-agent-motty
+```
+
+```sh
+magpie plugin add github:Celer-Chen/magpie-agent-motty
+```
+
+本地目录安装（离线或开发调试）：先将仓库克隆或下载到本机，再向 Magpie 提供该目录的**绝对路径**：
+
+```sh
+git clone https://github.com/Celer-Chen/magpie-agent-motty.git
 magpie plugin add "/absolute/path/to/magpie-agent-motty"
 ```
 
@@ -25,7 +50,7 @@ Windows PowerShell 示例：
 magpie plugin add "D:\path\to\magpie-agent-motty"
 ```
 
-也可以从本地插件目录运行安装脚本（参数可显式指定 source）：
+也可以从本地插件目录运行安装脚本（默认使用脚本所在目录，参数可显式指定 source）：
 
 ```sh
 ./install.sh "/absolute/path/to/magpie-agent-motty"
@@ -35,7 +60,7 @@ magpie plugin add "D:\path\to\magpie-agent-motty"
 .\install.ps1 -Source "D:\path\to\magpie-agent-motty"
 ```
 
-脚本默认使用自身所在目录。若通过管道执行脚本，必须显式传入本地 source 目录；管道内容本身无法推断插件目录。安装失败会保留 Magpie 的原始失败状态，不会显示成功提示。
+安装脚本不带参数且通过管道远程执行时，会安装 GitHub 上的 `github:Celer-Chen/magpie-agent-motty`。安装失败会保留 Magpie 的原始失败状态，不会显示成功提示。
 
 ## 首次连接
 
@@ -86,7 +111,9 @@ This plugin connects Magpie's local model gateway to the AI assistant in **[t8y2
 
 **Completely quit Motty, including its tray/background process, before any database write.** The plugin never kills Motty. It waits and retries while Motty is running; reopen Motty only after a successful sync.
 
-Install from a local checkout using its absolute path: `magpie plugin add "/absolute/path/to/magpie-agent-motty"`. Windows PowerShell: `magpie plugin add "D:\path\to\magpie-agent-motty"`. `install.sh` and `install.ps1` accept a source directory (or default to their own local directory); piped scripts must be given an explicit local source because the pipe cannot identify the plugin folder. There is no published repository URL to install from.
+Online install (recommended), repository [Celer-Chen/magpie-agent-motty](https://github.com/Celer-Chen/magpie-agent-motty): `magpie plugin add github:Celer-Chen/magpie-agent-motty`, or use the one-line installers — macOS/Linux `curl -fsSL https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.sh | sh`, Windows `powershell -c "irm https://raw.githubusercontent.com/Celer-Chen/magpie-agent-motty/main/install.ps1 | iex"`. You can also add `github:Celer-Chen/magpie-agent-motty` from Magpie's Plugins/Agents page. Piped installers with no argument install from GitHub.
+
+For offline or local development installs, clone the repo and give Magpie the directory's absolute path: `magpie plugin add "/absolute/path/to/magpie-agent-motty"` (Windows: `magpie plugin add "D:\path\to\magpie-agent-motty"`). `install.sh` and `install.ps1` default to their own checkout directory when run from disk, and accept an explicit local source or `github:` reference.
 
 First launch Motty once to initialize its AI `ai.db`, then fully quit it. Install and enable the plugin host, select a model for **Motty** in Magpie, wait for the host's success/stale status, run `node tools/doctor.mjs`, and reopen Motty. Repeat the quit/select/wait/reopen sequence for model changes. New unpinned conversations follow Motty's default model. This first release supports only schema `user_version` 10 (upstream Motty 0.4.69); older, newer, and unknown schemas are refused rather than guessed.
 
