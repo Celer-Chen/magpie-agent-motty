@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   MAGPIE_PROVIDER_ID,
   inspectMottyDb,
+  mottyTakeoverInstalled,
   parseSelection,
   restoreMottyDb,
   syncToMottyDb,
@@ -165,6 +166,49 @@ test('first takeover snapshots the user default and restore reinstates it', (t) 
   const again = restoreMottyDb(file, synced.state);
   assert.equal(again.ok, true);
   assert.equal(again.changed, false);
+});
+
+test('a failed state write cannot erase the captured default', (t) => {
+  const file = makeDb(t, { userDefault: { provider: 'mine', model: 'gpt-x' } });
+  const first = syncToMottyDb(file, selection());
+  assert.deepEqual(first.state.previousDefault, { provider: 'mine', model: 'gpt-x' });
+
+  // The state file vanished or was rewritten with a null capture; the
+  // database copy is authoritative from here on.
+  const stale = syncToMottyDb(file, selection(), { active: true, previousDefault: null });
+  assert.equal(stale.ok, true, stale.reason);
+  assert.deepEqual(stale.state.previousDefault, { provider: 'mine', model: 'gpt-x' });
+
+  const restored = restoreMottyDb(file, { active: true, previousDefault: null });
+  assert.equal(restored.ok, true, restored.reason);
+  const summary = inspectMottyDb(file);
+  assert.equal(summary.defaultProvider, 'mine');
+  assert.equal(summary.defaultModel, 'gpt-x');
+  withDb(t, file, (db) => {
+    assert.equal(db.prepare('SELECT 1 FROM settings WHERE key = ?').get('magpie.previousDefault'), undefined);
+  });
+});
+
+test('legacy state still restores when the database copy is absent', (t) => {
+  const file = makeDb(t, { userDefault: { provider: 'mine', model: 'gpt-x' } });
+  const synced = syncToMottyDb(file, selection());
+  withDb(t, file, (db) => {
+    db.prepare('DELETE FROM settings WHERE key = ?').run('magpie.previousDefault');
+  });
+  const restored = restoreMottyDb(file, synced.state);
+  assert.equal(restored.ok, true, restored.reason);
+  const summary = inspectMottyDb(file);
+  assert.equal(summary.defaultProvider, 'mine');
+  assert.equal(summary.defaultModel, 'gpt-x');
+});
+
+test('takeover detection survives a missing state file', (t) => {
+  const file = makeDb(t);
+  assert.equal(mottyTakeoverInstalled(file), false);
+  syncToMottyDb(file, selection());
+  assert.equal(mottyTakeoverInstalled(file), true);
+  restoreMottyDb(file, null);
+  assert.equal(mottyTakeoverInstalled(file), false);
 });
 
 test('restore keeps a default the user changed away from the plugin provider', (t) => {
